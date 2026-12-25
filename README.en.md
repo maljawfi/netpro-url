@@ -82,6 +82,20 @@ npm run package:crx
 - Copy button centered, shrink disabled.
 - Local badge ("محلي بالكامل") adapts to dark/light theme via CSS variables.
 
+## Screenshots
+
+### Google search results with interactive SVG badges
+
+![Google search results showing injected green SVG visit badges next to result links](<Screenshots/Screenshot 2026-12-25 193128.png>)
+
+Google results page (dark mode): green interactive SVG badges appear next to result links, indicating previously visited hosts; clicking a badge opens the details view.
+
+### Visit badges on search results (ports shown)
+
+![Search results page showing "تمت الزيارة" badge with ports :3002 and :8443 next to result links](<Screenshots/Screenshot 2026-12-25 193352.png>)
+
+Search results page showing the visit-status badge ("تمت الزيارة") with the port number next to the result links, preserving RTL/LTR direction isolation.
+
 ## Search (IP / Port / URL)
 
 - Query by IP fragment, exact port (`:84`, `port:84`, `84`), IPv6 brackets `[2001:db8::1]`, or full URL/path.
