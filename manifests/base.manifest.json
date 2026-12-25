@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "IP Visit Tracker",
+  "version": "0.1.0",
+  "description": "Local-first IP/port visit tracker: index visited hosts by hostname in IndexedDB and match against search results before clicking. No external network calls.",
+  "permissions": ["webNavigation"],
+  "incognito": "split",
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_title": "IP Visit Tracker"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.google.com/search*",
+        "*://*.bing.com/search*",
+        "*://duckduckgo.com/*",
+        "*://search.brave.com/search*",
+        "*://*.shodan.io/*",
+        "*://*.zoomeye.ai/*"
+      ],
+      "js": ["content/search-injector.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

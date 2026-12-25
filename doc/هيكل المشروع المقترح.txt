@@ -1,0 +1,25 @@
+ip-visit-tracker/
+├── package.json
+├── tsconfig.json
+├── vite.config.ts                 # أو build scripts لـ chromium و firefox
+├── manifests/
+│   ├── base.manifest.json
+│   ├── chromium.manifest.json     # Chrome & Brave (MV3 service_worker)
+│   └── firefox.manifest.json      # Firefox (scripts/background + gecko settings)
+├── src/
+│   ├── shared/
+│   │   ├── normalize.ts           # استخراج hostname و port وتطبيع URL
+│   │   ├── storage.ts             # واجهة IndexedDB + fallback لـ storage.local
+│   │   ├── types.ts               # HostRecord, PortEntry, SearchMatchResult
+│   │   └── private-ip.ts          # استثناء RFC1918 / loopback / link-local
+│   ├── background/
+│   │   └── index.ts               # webNavigation.onCommitted + رسائل الفحص
+│   ├── content/
+│   │   └── search-injector.ts     # Google / Bing / DuckDuckGo / Brave Search
+│   └── popup/
+│       ├── index.html
+│       ├── popup.ts               # بحث، تصفية، تصدير/استيراد JSON، مسح
+│       └── popup.css
+└── tests/
+    ├── normalize.test.ts
+    └── matcher.test.ts

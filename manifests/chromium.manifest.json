@@ -1,0 +1,6 @@
+{
+  "name": "IP Visit Tracker (Chromium)",
+  "background": {
+    "service_worker": "background/index.js"
+  }
+}

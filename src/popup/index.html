@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IP Visit Tracker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main id="popup-app">
+      <header class="header">
+        <h1>IP Visit Tracker</h1>
+        <p class="subtitle">سجل محلي بالكامل للزيارات — بدون أي اتصال خارجي</p>
+      </header>
+
+      <section class="controls">
+        <label class="search-label" for="search-input">بحث حسب IP أو منفذ أو رابط</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="مثال: 15.161.185.20 أو 8787 أو /v1"
+          autocomplete="off"
+        />
+
+        <label class="toggle">
+          <input id="ignore-private-toggle" type="checkbox" checked />
+          <span>تجاهل الشبكات الخاصة والمحلية</span>
+        </label>
+
+        <div class="actions">
+          <button id="export-button" type="button">تصدير JSON</button>
+          <label class="import-label">
+            استيراد JSON
+            <input id="import-input" type="file" accept="application/json,.json" />
+          </label>
+          <button id="clear-button" type="button" class="danger">مسح السجل</button>
+        </div>
+
+        <p id="status-message" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="stats" id="visit-count">عدد الزيارات: 0 — المضيفون: 0</section>
+
+      <section aria-label="النتائج">
+        <ul id="results-list" class="results"></ul>
+      </section>
+    </main>
+
+    <script src="popup.js" defer></script>
+  </body>
+</html>
