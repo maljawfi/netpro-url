@@ -3,47 +3,135 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>IP Visit Tracker</title>
+    <title>netpro-url</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main id="popup-app">
       <header class="header">
-        <h1>IP Visit Tracker</h1>
-        <p class="subtitle">سجل محلي بالكامل للزيارات — بدون أي اتصال خارجي</p>
+        <div class="brand">
+          <img
+            class="brand-icon"
+            src="../icons/icon-48.png"
+            width="40"
+            height="40"
+            alt=""
+            aria-hidden="true"
+          />
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1>netpro-url</h1>
+              <span class="local-badge">محلي بالكامل</span>
+            </div>
+            <p class="subtitle">فحص الروابط والشبكات محلياً — بدون أي اتصال خارجي</p>
+          </div>
+        </div>
+        <button
+          id="tab-toggle-button"
+          type="button"
+          class="tab-toggle-button"
+          aria-label="فتح الإعدادات"
+          aria-pressed="false"
+        ></button>
       </header>
 
-      <section class="controls">
-        <label class="search-label" for="search-input">بحث حسب IP أو منفذ أو رابط</label>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="مثال: 15.161.185.20 أو 8787 أو /v1"
-          autocomplete="off"
-        />
+      <section id="records-view" class="tab-panel" aria-label="السجل">
+        <section class="controls">
+          <label class="search-label" for="search-input">بحث حسب IP أو منفذ أو رابط</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="مثال: 15.161.185.20 أو :8787 أو port:84 أو https://example.com/v1"
+              autocomplete="off"
+              style="unicode-bidi: plaintext;"
+            />
 
-        <label class="toggle">
-          <input id="ignore-private-toggle" type="checkbox" checked />
-          <span>تجاهل الشبكات الخاصة والمحلية</span>
-        </label>
+          <div class="quick-filters" id="quick-filters" role="group" aria-label="تصفية سريعة">
+            <button type="button" class="filter-chip active" data-quick-filter="all" aria-pressed="true">
+              الكل
+            </button>
+            <button type="button" class="filter-chip" data-quick-filter="multi-port" aria-pressed="false">
+              منافذ متعددة
+            </button>
+            <button type="button" class="filter-chip" data-quick-filter="private" aria-pressed="false">
+              شبكات خاصة
+            </button>
+          </div>
 
-        <div class="actions">
-          <button id="export-button" type="button">تصدير JSON</button>
-          <label class="import-label">
-            استيراد JSON
-            <input id="import-input" type="file" accept="application/json,.json" />
+          <div class="actions" role="group" aria-label="أدوات البيانات">
+            <button id="export-button" type="button" class="action-button" aria-label="تصدير JSON" title="تصدير البيانات الحالية كملف JSON">
+              <span class="button-text">JSON</span>
+            </button>
+            <button id="export-csv-button" type="button" class="action-button" aria-label="تصدير CSV" title="تصدير البيانات الحالية كملف CSV">
+              <span class="button-text">CSV</span>
+            </button>
+            <button id="import-button" type="button" class="action-button" aria-label="استيراد JSON" title="استيراد بيانات من ملف JSON">
+              <span class="button-text">JSON</span>
+            </button>
+            <span class="separator" role="separator"></span>
+            <button id="clear-button" type="button" class="danger-ghost">مسح السجل</button>
+          </div>
+          <input id="import-input" type="file" accept="application/json,.json" style="display:none" />
+        </section>
+
+          <p id="visit-count" class="stats" role="status" aria-live="polite">
+            عدد الزيارات: 0 — المضيفون: 0 — عدد نتائج البحث: 0
+          </p>
+          <p id="results-count" class="results-count" role="status" aria-live="polite">عدد نتائج البحث: 0</p>
+
+        <section aria-label="النتائج">
+          <ul id="results-list" class="results"></ul>
+        </section>
+      </section>
+
+      <section id="settings-view" class="tab-panel" aria-label="الإعدادات" hidden>
+        <section class="settings-card">
+          <h2>المظهر</h2>
+          <p class="settings-hint">اختر مظهر واجهة netpro-url المحفوظ محلياً.</p>
+          <div class="segmented" role="radiogroup" aria-label="المظهر">
+            <button
+              type="button"
+              class="theme-option active"
+              data-theme-option="auto"
+              role="radio"
+              aria-checked="true"
+            >
+              تلقائي
+            </button>
+            <button
+              type="button"
+              class="theme-option"
+              data-theme-option="dark"
+              role="radio"
+              aria-checked="false"
+            >
+              داكن
+            </button>
+            <button
+              type="button"
+              class="theme-option"
+              data-theme-option="light"
+              role="radio"
+              aria-checked="false"
+            >
+              فاتح
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2>الخصوصية والتخزين</h2>
+          <label class="toggle">
+            <input id="ignore-private-toggle" type="checkbox" checked />
+            <span>تجاهل الشبكات الخاصة والمحلية</span>
           </label>
-          <button id="clear-button" type="button" class="danger">مسح السجل</button>
-        </div>
-
-        <p id="status-message" class="status" role="status" aria-live="polite"></p>
+          <p class="settings-hint">
+            تُحفظ الزيارات والإعدادات في IndexedDB محلياً فقط ولا تُرسل إلى أي خادم.
+          </p>
+        </section>
       </section>
 
-      <section class="stats" id="visit-count">عدد الزيارات: 0 — المضيفون: 0</section>
-
-      <section aria-label="النتائج">
-        <ul id="results-list" class="results"></ul>
-      </section>
+      <p id="status-message" class="status" role="status" aria-live="polite"></p>
     </main>
 
     <script src="popup.js" defer></script>

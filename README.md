@@ -1,4 +1,4 @@
-# IP Visit Tracker
+# netpro-url
 
 إضافة متصفح محلية بالكامل (Chrome / Brave / Firefox) لتتبع المضيفين والمنافذ التي تمت زيارتها وإظهار شارات مطابقة قبل النقر على نتائج البحث. التخزين 100% محلي عبر `IndexedDB` بدون أي اتصال شبكي خارجي أو telemetry.
 
@@ -22,17 +22,17 @@ npm run build          # يبني dist/chromium و dist/firefox
 | الشكل | المسار | الاستخدام |
 | --- | --- | --- |
 | تحميل غير محزوم | `dist/chromium` / `dist/firefox` | التطوير والاختبار اليدوي عبر Load unpacked / Load Temporary Add-on |
-| `.zip` | `releases/ip-visit-tracker-chromium.zip` | رفع Chrome Web Store أو توزيع مؤسسي/محلي لـ Chrome/Brave |
-| `.xpi` | `releases/ip-visit-tracker-firefox.xpi` | التثبيت/التوقيع عبر `web-ext` أو AMO |
-| `.crx` | `releases/ip-visit-tracker-chromium.crx` | تثبيت مؤسسي/محلي موقّع على Chrome/Brave |
+| `.zip` | `releases/netpro-url-chromium.zip` | رفع Chrome Web Store أو توزيع مؤسسي/محلي لـ Chrome/Brave |
+| `.xpi` | `releases/netpro-url-firefox.xpi` | التثبيت/التوقيع عبر `web-ext` أو AMO |
+| `.crx` | `releases/netpro-url-chromium.crx` | تثبيت مؤسسي/محلي موقّع على Chrome/Brave |
 
 كل حزم التوزيع تحتوي محتويات مجلد المتصفح من الجذر مباشرة (`manifest.json` في جذر الأرشيف، وليس داخل مجلد أب).
 
 ## أوامر التحزيم
 
 ```powershell
-npm run package:zip    # يضغط dist/chromium إلى releases/ip-visit-tracker-chromium.zip
-npm run package:xpi    # يضغط محتويات dist/firefox إلى releases/ip-visit-tracker-firefox.xpi
+npm run package:zip    # يضغط dist/chromium إلى releases/netpro-url-chromium.zip
+npm run package:xpi    # يضغط محتويات dist/firefox إلى releases/netpro-url-firefox.xpi
 npm run package:crx    # ينشئ .crx موقعاً محلياً عند توفر CHROME_BIN/المسار الافتراضي و PRIVATE_KEY_PATH
 npm run package:all    # build كامل ثم .zip و.xpi، ويضيف .crx تلقائياً إن كان PRIVATE_KEY_PATH مضبوطاً
 ```
@@ -45,7 +45,7 @@ npm run package:all    # build كامل ثم .zip و.xpi، ويضيف .crx تل�
 
 ```powershell
 $env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-$env:PRIVATE_KEY_PATH = "C:\keys\ip-visit-tracker.pem"
+$env:PRIVATE_KEY_PATH = "C:\keys\netpro-url.pem"
 npm run package:crx
 ```
 
@@ -66,8 +66,8 @@ npm run package:crx
 ## البنية
 
 - `src/shared/` — التطبيع، فحص الشبكات الخاصة، تخزين IndexedDB، الأنواع.
-- `src/background/` — تسجيل `webNavigation.onCommitted` (`frameId === 0`, `http/https`) ورسائل `MATCH_HOSTS`.
-- `src/content/search-injector.ts` — جمع روابط نتائج البحث وحقن الشارات الآمنة مع `MutationObserver` مؤجّل. المحركات المدعومة: Google، Bing، DuckDuckGo، Brave Search، بالإضافة إلى Shodan (`shodan.io`) وZoomEye (`zoomeye.ai`) مع استخراج الروابط (`a[href]` و`[data-href]`) وبطاقات النص العادي `IPv4:Port` / `[IPv6]:Port` دون أي `innerHTML`.
-- `src/popup/` — البحث، عداد الزيارات، تبديل `ignorePrivateNetworks`، تصدير/استيراد JSON بتحقق صارم، ومسح بتأكيد.
+- `src/background/` — تسجيل `webNavigation.onCommitted` (`frameId === 0`, `http/https`)، رسائل `MATCH_HOSTS` المتوافقة عكسياً، ورسائل `MATCH_HOSTS_BATCH` (Batch Lookup: خريطة مطابقات مفهرسة بـ `hostname` أو `hostname#port`، حد أقصى 500 استعلام، إلغاء تكرار)، مع كاش LRU بسعة 1000 مدخل في `src/shared/lru.ts` يُحدَّث/يُبطل عند الكتابة والاستيراد والمسح وتعديل الإعدادات، ورسالة `INVALIDATE_CACHE` لمزامنة السياقات.
+- `src/content/search-injector.ts` — جمع روابط وبطاقات نتائج البحث وحقن الشارات الآمنة مع `MutationObserver` مؤجّل ومراقبة أضيق لحاوية النتائج. المحركات المدعومة: Google، Bing، DuckDuckGo، Brave Search، Shodan (`shodan.io`)، ZoomEye (`zoomeye.ai`)، Censys (`search.censys.io`)، وFOFA (`fofa.info`) مع استخراج الروابط (`a[href]` و`[data-href]`) وبطاقات النص العادي `IPv4:Port` / `[IPv6]:Port` دون أي `innerHTML`، واستبعاد `mailto:`/`tel:`/`data:`/`blob:` مبكراً، وإرسال دفعة واحدة عبر Batch Lookup مع جدولة الدفعات المتبقية فوق 500 مضيف في دورات خمول لاحقة دون فقدان العناصر، وجدولة حقن البطاقات النصية عبر `requestIdleCallback` مع fallback إلى `setTimeout`. الشارات تحمل `dir="auto"` وتبايناً محسّناً للوضع الفاتح/الداكن وتلميحاً يشمل ملخص المنافذ وآخر زيارة.
+- `src/popup/` — البحث الفوري، شريط تصفية سريع (الكل / منافذ متعددة / شبكات خاصة)، ملخص المنافذ المزارة، عداد الزيارات، تبديل `ignorePrivateNetworks`، تصدير/استيراد JSON بتحقق صارم، ومسح مع تأكيد صريح يعرض عدد المضيفين والزيارات، مع إرسال `INVALIDATE_CACHE` للخلفية بعد تغيير الإعدادات أو الاستيراد أو المسح.
 - `manifests/` — `base` مشترك + طبقات `chromium` و`firefox`.
 - `scripts/build.mjs` و`scripts/package.mjs` — البناء والتحزيم محلياً.

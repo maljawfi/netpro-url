@@ -1,12 +1,12 @@
 {
-  "name": "IP Visit Tracker (Firefox)",
+  "name": "netpro-url (Firefox)",
   "incognito": "spanning",
   "background": {
     "scripts": ["background/index.js"]
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "ip-visit-tracker@local.dev",
+      "id": "netpro-url@local.dev",
       "strict_min_version": "115.0"
     }
   }

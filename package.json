@@ -1,5 +1,5 @@
 {
-  "name": "ip-visit-tracker",
+  "name": "netpro-url",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "icons": "node scripts/generate-icons.mjs",
     "build:chromium": "node scripts/build.mjs chromium",
     "build:firefox": "node scripts/build.mjs firefox",
     "build": "npm run build:chromium && npm run build:firefox",

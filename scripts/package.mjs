@@ -187,7 +187,7 @@ export function packageZip(options = {}) {
   const rootDir = options.rootDir ?? ROOT;
   const sourceDir = join(rootDir, "dist", "chromium");
   requireManifest(sourceDir, "npm run build:chromium");
-  const outFile = join(rootDir, RELEASES_DIR, "ip-visit-tracker-chromium.zip");
+  const outFile = join(rootDir, RELEASES_DIR, "netpro-url-chromium.zip");
   return createZipArchive(sourceDir, outFile, options.now);
 }
 
@@ -195,7 +195,7 @@ export function packageXpi(options = {}) {
   const rootDir = options.rootDir ?? ROOT;
   const sourceDir = join(rootDir, "dist", "firefox");
   requireManifest(sourceDir, "npm run build:firefox");
-  const outFile = join(rootDir, RELEASES_DIR, "ip-visit-tracker-firefox.xpi");
+  const outFile = join(rootDir, RELEASES_DIR, "netpro-url-firefox.xpi");
   return createZipArchive(sourceDir, outFile, options.now);
 }
 
@@ -326,7 +326,7 @@ export function packageCrx(options = {}) {
   }
 
   mkdirSync(join(rootDir, RELEASES_DIR), { recursive: true });
-  const outFile = join(rootDir, RELEASES_DIR, "ip-visit-tracker-chromium.crx");
+  const outFile = join(rootDir, RELEASES_DIR, "netpro-url-chromium.crx");
   rmSync(outFile, { force: true });
   try {
     renameSync(expectedCrx, outFile);

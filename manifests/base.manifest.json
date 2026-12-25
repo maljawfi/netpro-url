@@ -1,13 +1,25 @@
 {
   "manifest_version": 3,
-  "name": "IP Visit Tracker",
+  "name": "netpro-url",
   "version": "0.1.0",
-  "description": "Local-first IP/port visit tracker: index visited hosts by hostname in IndexedDB and match against search results before clicking. No external network calls.",
+  "description": "netpro-url: Local-first IP/port visit tracker: index visited hosts by hostname in IndexedDB and match against search results before clicking. No external network calls.",
   "permissions": ["webNavigation"],
   "incognito": "split",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_popup": "popup/index.html",
-    "default_title": "IP Visit Tracker"
+    "default_title": "netpro-url",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
   "content_scripts": [
     {
@@ -17,7 +29,9 @@
         "*://duckduckgo.com/*",
         "*://search.brave.com/search*",
         "*://*.shodan.io/*",
-        "*://*.zoomeye.ai/*"
+        "*://*.zoomeye.ai/*",
+        "*://search.censys.io/*",
+        "*://*.fofa.info/*"
       ],
       "js": ["content/search-injector.js"],
       "run_at": "document_idle"

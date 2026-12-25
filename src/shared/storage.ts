@@ -1,5 +1,6 @@
 import type { HostRecord, TrackerSettings, MatchResult, MatchStatus, MatchQuery } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
+import { LruCache } from "./lru";
 
 const DB_NAME = "ip-visit-tracker";
 const DB_VERSION = 1;
@@ -14,6 +15,33 @@ export const MAX_PATH_LENGTH = 2048;
 export const MAX_VISIT_COUNT = 1_000_000_000;
 export const MAX_TIMESTAMP = 8.64e15;
 const HOSTNAME_PATTERN = /^[a-z0-9._:-]+$/i;
+
+export const MATCH_CACHE_MAX_ENTRIES = 1000;
+const hostRecordCache = new LruCache<string, HostRecord | null>(MATCH_CACHE_MAX_ENTRIES);
+
+export function getMatchCacheSize(): number {
+  return hostRecordCache.size;
+}
+
+let cacheVersion = 0;
+
+function cacheSet(hostname: string, value: HostRecord | null): void {
+  cacheVersion += 1;
+  hostRecordCache.set(hostname, value);
+}
+
+function cacheClear(): void {
+  cacheVersion += 1;
+  hostRecordCache.clear();
+}
+
+export function clearMatchCache(): void {
+  cacheClear();
+}
+
+export function isHostCached(hostname: string): boolean {
+  return hostRecordCache.has(hostname);
+}
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -60,6 +88,24 @@ export async function getRecord(hostname: string): Promise<HostRecord | undefine
   );
 }
 
+export async function getRecordCached(hostname: string): Promise<HostRecord | undefined> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (hostRecordCache.has(hostname)) {
+      return hostRecordCache.get(hostname) ?? undefined;
+    }
+    const versionBeforeRead = cacheVersion;
+    const record = await getRecord(hostname);
+    if (hostRecordCache.has(hostname)) {
+      return hostRecordCache.get(hostname) ?? undefined;
+    }
+    if (versionBeforeRead === cacheVersion) {
+      cacheSet(hostname, record ?? null);
+      return record;
+    }
+  }
+  return getRecord(hostname);
+}
+
 const hostLocks = new Map<string, Promise<void>>();
 
 function withHostLock<T>(hostname: string, task: () => Promise<T>): Promise<T> {
@@ -99,6 +145,7 @@ export async function upsertVisit(
         }
       : { hostname, lastVisited: now, visitCount: 1, ports: [port], paths: path ? [path] : [] };
     await tx(HOSTS_STORE, "readwrite", (store) => store.put(record));
+    cacheSet(hostname, record);
   });
 }
 
@@ -147,7 +194,7 @@ export async function getMatchesForHosts(queries: MatchQuery[] | string[]): Prom
   }
   const results: MatchResult[] = [];
   for (const query of normalized) {
-    const record = await getRecord(query.hostname);
+    const record = await getRecordCached(query.hostname);
     const derived = deriveStatus(record, query.port);
     results.push({
       hostname: query.hostname,
@@ -238,6 +285,7 @@ export async function importRecords(
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
       });
+      cacheSet(clean.hostname, clean);
       imported++;
     } else {
       rejected++;
@@ -248,6 +296,7 @@ export async function importRecords(
 
 export async function clearAllRecords(): Promise<void> {
   await tx(HOSTS_STORE, "readwrite", (store) => store.clear());
+  cacheClear();
 }
 
 export async function getSettings(): Promise<TrackerSettings> {
@@ -258,11 +307,15 @@ export async function getSettings(): Promise<TrackerSettings> {
       const request = transaction.objectStore(SETTINGS_STORE).get("current");
       request.onsuccess = () => {
         const value = request.result;
-        resolve(
-          value && typeof value === "object"
-            ? { ...DEFAULT_SETTINGS, ...(value as Partial<TrackerSettings>) }
-            : DEFAULT_SETTINGS
-        );
+        if (value && typeof value === "object") {
+          const merged = { ...DEFAULT_SETTINGS, ...(value as Partial<TrackerSettings>) };
+          if (merged.theme !== "auto" && merged.theme !== "dark" && merged.theme !== "light") {
+            merged.theme = DEFAULT_SETTINGS.theme;
+          }
+          resolve(merged);
+        } else {
+          resolve(DEFAULT_SETTINGS);
+        }
       };
       request.onerror = () => resolve(DEFAULT_SETTINGS);
     });
@@ -279,4 +332,5 @@ export async function setSettings(settings: TrackerSettings): Promise<void> {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
   });
+  cacheClear();
 }

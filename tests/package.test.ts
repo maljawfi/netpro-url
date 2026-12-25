@@ -110,7 +110,7 @@ describe("packageZip and packageXpi", () => {
   it("packages dist/chromium contents at zip root into releases", () => {
     writeFixture(tempRoot, "chromium");
     const result = packageZip({ rootDir: tempRoot, now: new Date(2026, 0, 2) });
-    expect(result.file).toBe(join(tempRoot, "releases", "ip-visit-tracker-chromium.zip"));
+    expect(result.file).toBe(join(tempRoot, "releases", "netpro-url-chromium.zip"));
     expect(existsSync(result.file)).toBe(true);
     const names = listZipEntries(result.file);
     expect(names).toContain("manifest.json");
@@ -120,7 +120,7 @@ describe("packageZip and packageXpi", () => {
   it("packages dist/firefox contents at xpi root into releases (not parent folder)", () => {
     writeFixture(tempRoot, "firefox");
     const result = packageXpi({ rootDir: tempRoot, now: new Date(2026, 0, 2) });
-    expect(result.file).toBe(join(tempRoot, "releases", "ip-visit-tracker-firefox.xpi"));
+    expect(result.file).toBe(join(tempRoot, "releases", "netpro-url-firefox.xpi"));
     expect(existsSync(result.file)).toBe(true);
     const names = listZipEntries(result.file);
     expect(names).toContain("manifest.json");
@@ -148,7 +148,7 @@ describe("packageCrx preconditions", () => {
     });
     expect(code).toBe(1);
     expect(message).toContain("PRIVATE_KEY_PATH");
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
   });
 
   it("fails clearly when PRIVATE_KEY_PATH points to a missing file", () => {
@@ -156,7 +156,7 @@ describe("packageCrx preconditions", () => {
     expect(() =>
       packageCrx({ rootDir: tempRoot, env: { PRIVATE_KEY_PATH: join(tempRoot, "missing.pem") } })
     ).toThrow(/does not exist/);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
   });
 
   it("fails clearly when CHROME_BIN is not executable", () => {
@@ -169,7 +169,7 @@ describe("packageCrx preconditions", () => {
         env: { PRIVATE_KEY_PATH: key, CHROME_BIN: join(tempRoot, "no-such-browser.exe") },
       })
     ).toThrow(/CHROME_BIN/);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
   });
 
   it("fails clearly when the browser binary does not produce a crx", () => {
@@ -182,7 +182,7 @@ describe("packageCrx preconditions", () => {
         env: { PRIVATE_KEY_PATH: key, CHROME_BIN: process.execPath },
       })
     ).toThrow(/No \.crx file was created/);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
     expect(existsSync(join(tempRoot, "dist", "chromium.crx"))).toBe(false);
   });
 
@@ -223,8 +223,8 @@ describe("runCli", () => {
     };
     expect(runCli(["zip"], opts)).toBe(0);
     expect(runCli(["xpi"], opts)).toBe(0);
-    expect(logs.some((l) => l.includes("releases/ip-visit-tracker-chromium.zip"))).toBe(true);
-    expect(logs.some((l) => l.includes("releases/ip-visit-tracker-firefox.xpi"))).toBe(true);
+    expect(logs.some((l) => l.includes("releases/netpro-url-chromium.zip"))).toBe(true);
+    expect(logs.some((l) => l.includes("releases/netpro-url-firefox.xpi"))).toBe(true);
   });
 
   it("rejects unknown actions with usage message", () => {
@@ -258,10 +258,10 @@ describe("runCli", () => {
     });
     expect(code).toBe(0);
     expect(buildCalled).toBe(true);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.zip"))).toBe(true);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-firefox.xpi"))).toBe(true);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.zip"))).toBe(true);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-firefox.xpi"))).toBe(true);
     expect(logs.some((l) => l.includes("Skipped .crx"))).toBe(true);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
   });
 
   it("package all propagates build failure without packaging", () => {
@@ -292,7 +292,7 @@ describe("runCli", () => {
     });
     expect(code).toBe(1);
     expect(error).toContain("PRIVATE_KEY_PATH");
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.zip"))).toBe(true);
-    expect(existsSync(join(tempRoot, "releases", "ip-visit-tracker-chromium.crx"))).toBe(false);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.zip"))).toBe(true);
+    expect(existsSync(join(tempRoot, "releases", "netpro-url-chromium.crx"))).toBe(false);
   });
 });
