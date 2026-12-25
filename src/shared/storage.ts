@@ -2,7 +2,7 @@ import type { HostRecord, TrackerSettings, MatchResult, MatchStatus, MatchQuery 
 import { DEFAULT_SETTINGS } from "./types";
 import { LruCache } from "./lru";
 
-const DB_NAME = "ip-visit-tracker";
+const DB_NAME = "netpro-url";
 const DB_VERSION = 1;
 const HOSTS_STORE = "hosts";
 const SETTINGS_STORE = "settings";
